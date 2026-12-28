@@ -2,7 +2,7 @@
 
 Engine-agnostic **Blender 5.3+ upstream modeling compilers**, **zero-`bpy` glTF 2.0 / MikkTSpace / CC0 license gates**, and a reusable **Agent Skill** (`skills/blender-upstream-foundry`) designed for cross-project reuse (Three.js, Godot, Unity, Unreal) and pure-`CC0-1.0` base-mesh libraries.
 
-> **Status (`v0.1.0` staging)**: Extracted from verified source modules and pure-Python/Node unit tests; run the local Blender 5.3 end-to-end checks in `tests/` before cutting a public release tag.
+> **Status**: `v0.1.0` released; Blender 5.3 headless end-to-end checks and GitHub Actions CI are green.
 
 ## Why This Exists
 
@@ -43,7 +43,10 @@ blender-cc0-foundry/
 │   ├── ds41-skydive-delegation.md   # DeepSeek-V4.1-Flash API + prebuilt Skydive runner routing
 │   └── matforge-trimsheet-bridge.md # Material Maker headless Trim Sheet export bridge
 ├── tests/                           # Pure-Python unit tests & fixtures
-├── LICENSE-MIT
+├── .github/workflows/ci.yml         # GitHub Actions CI (zero-bpy gates & unit tests)
+├── LICENSE.md                       # MIT text + path-based license scope map
+├── LICENSE-MIT                      # MIT text for gates/skills/recipes/tests
+├── LICENSE-GPL-3.0                  # Verbatim GNU GPL-3.0-only text for foundry/
 ├── LICENSING.md
 └── package.json
 ```

@@ -6,8 +6,8 @@ This repository cleanly separates **three distinct license domains** so commerci
 
 | Scope | License | Notes |
 | :--- | :--- | :--- |
-| `gates/**`, `skills/**`, `recipes/**`, `tests/**`, `package.json`, `README.md`, `LICENSING.md` | **MIT** (`LICENSE-MIT`) | Zero `import bpy` dependencies. Safe to embed in MIT or commercial toolchains. |
-| `foundry/**` (`_bpyx.py`, `openvdb_sdf_blockout.py`, `midpoly_trimsheet_prop.py`, `cloth_sewing_garment.py`, `joint_regressor.py`, `audit_gltf_rig.py`) | **GNU GPL-3.0-only** | Scripts invoke Blender's `bpy` Python API directly. **Before switching this repository from private to public**, add the verbatim GNU GPL-3.0 license text as `LICENSE-GPL-3.0` from `https://www.gnu.org/licenses/gpl-3.0.txt`. |
+| `gates/**`, `skills/**`, `recipes/**`, `tests/**`, `package.json`, `README.md`, `LICENSING.md`, `LICENSE.md` | **MIT** (`LICENSE-MIT`) | Zero `import bpy` dependencies. Safe to embed in MIT or commercial toolchains. |
+| `foundry/**` (`_bpyx.py`, `openvdb_sdf_blockout.py`, `midpoly_trimsheet_prop.py`, `cloth_sewing_garment.py`, `joint_regressor.py`, `audit_gltf_rig.py`) | **GNU GPL-3.0-only** | Scripts invoke Blender's `bpy` Python API directly. Verbatim GNU GPL-3.0 text ships in `LICENSE-GPL-3.0` (source: `https://www.gnu.org/licenses/gpl-3.0.txt`). |
 | Generated asset outputs (`.blend`, `.glb`, `.png`, `.webp`) | **CC0-1.0** (author-owned) | Per Blender's official FAQ, files created with Blender are **not** derivative works of Blender and are **not** covered by GPLv3. Verify Track-1 bundles with `gates/cc0_license_gate.py`. |
 
 ## 2. Hard Exclusions (Commercial & Pure-CC0 Libraries)

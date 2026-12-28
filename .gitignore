@@ -19,6 +19,11 @@ byok.json
 standalone.log
 standalone.pid
 
+# Private AI client state & local deny list
+.workbuddy/
+.workbuddy-ai/
+.hygiene-deny.local
+
 # OS metadata
 .DS_Store
 Thumbs.db

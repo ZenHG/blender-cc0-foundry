@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Track-1 Pure-CC0 Library Anti-Pollution Manifest Gate (cc0_license_gate.py).
 
 MIT License (pure Python stdlib, zero bpy dependency).

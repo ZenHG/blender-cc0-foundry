@@ -8,6 +8,7 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "hygiene": "node gates/hygiene.mjs",
     "skill:guard": "node gates/skill_guard.mjs",
     "stepped": "node gates/enforce_stepped_gltf.mjs",
     "stepped:help": "node gates/enforce_stepped_gltf.mjs --help"

@@ -20,6 +20,8 @@ jobs:
           python-version: "3.12"
       - name: Install Node dependencies for stepped glTF post-processor
         run: npm install --no-audit --no-fund
+      - name: Run open-source hygiene gate
+        run: npm run hygiene
       - name: Run skill and Blender 5.3 hygiene guard
         run: npm run skill:guard
       - name: Smoke-test stepped glTF CLI entrypoint

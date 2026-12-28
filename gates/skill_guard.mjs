@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
 /**
  * Zero-dependency Skill & Blender 5.3 Hygiene Guard (gates/skill_guard.mjs).
  * MIT License (Node 22+ stdlib only).

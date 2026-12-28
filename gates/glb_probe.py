@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Light GLB geometry & PBR contract probe: reads GLB JSON + BIN directly, never decodes textures.
 
 MIT License (zero bpy dependency).

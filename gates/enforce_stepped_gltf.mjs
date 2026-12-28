@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
 /**
  * 12 fps STEP Animation Post-Processor (enforce_stepped_gltf.mjs).
  * MIT License (zero bpy dependency).

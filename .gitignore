@@ -1,0 +1,24 @@
+# Build & sandbox outputs
+out/
+raw/
+dist/
+node_modules/
+__pycache__/
+*.pyc
+*.blend1
+*.blend2
+*.tmp-*
+.tmp_*.json
+
+# Local credentials & agent runtime state
+.env
+.env.*
+byok.json
+*.key
+*.pem
+standalone.log
+standalone.pid
+
+# OS metadata
+.DS_Store
+Thumbs.db

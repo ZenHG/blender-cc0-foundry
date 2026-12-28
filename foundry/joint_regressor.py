@@ -1,18 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Parametric Shape-Key Joint Regressor for Blender 5.3+ (foundry/joint_regressor.py).
+"""Parametric Shape-Key Joint Regressor (joint_regressor.py).
 
-Evaluates standardized body Shape Keys `V(beta) = V0 + sum(beta_i * S_i)`
-(`Body_Height`, `Body_Bulk`, `Shoulder_Width`, `Head_Scale`) and recomputes
-Armature EditBone head/tail pivots `J(beta)` from `JNT_HEAD_<Bone>` /
-`JNT_TAIL_<Bone>` vertex-group anchor rings so bulky or slim variants never
-suffer embedded arm pivots or non-uniform bone scaling distortion.
+Split cleanly from the pure-Python CC0 manifest gate (gates/cc0_license_gate.py, MIT)
+so bpy-dependent code stays isolated under foundry/ (GPL-3.0-only).
 
-Pure-Python math helpers (`evaluate_shape_key_vertices`, `compute_regressed_joints`)
-are safely importable without `bpy` for automated unit testing.
+Evaluates `V(beta) = V0 + sum(beta_i * S_i)` for standardized body Shape Keys
+(`Body_Height`, `Body_Bulk`, `Shoulder_Width`, `Head_Scale`) and recomputes Armature
+EditBone head/tail pivots `J(beta)` from `JNT_HEAD_<Bone>` / `JNT_TAIL_<Bone>`
+anchor vertex rings so bulky/slim characters never suffer embedded arm pivots.
 
-Headless Blender 5.3 usage:
+Headless Blender 5.3+ run:
   blender -b -X -Y --python-exit-code 1 -P foundry/joint_regressor.py -- \
-      --in-blend ./out/cc0_base.blend --out-blend ./out/bulky_base.blend \
+      --in-blend <cc0_base.blend> --out-blend ./out/bulky_base.blend \
       --shape Body_Height=0.15 --shape Body_Bulk=0.45 --shape Shoulder_Width=0.35
 """
 
@@ -28,7 +27,7 @@ from typing import Any, Mapping, Sequence
 try:
     import bpy  # type: ignore
     from mathutils import Vector  # type: ignore
-except ImportError:  # Pure-Python import allowed for unit tests
+except ImportError:  # Pure-Python math core remains importable for unit tests
     bpy = None  # type: ignore
     Vector = None  # type: ignore
 
@@ -43,18 +42,7 @@ def guard_output_path(path: str, protected_segments: Sequence[str] = DEFAULT_PRO
     for seg in protected_segments:
         clean = seg.replace("\\", "/").lower().strip("/")
         if clean and f"/{clean}/" in norm:
-            raise ValueError(f"Refusing to write output into protected directory '/{clean}/': {abs_path}")
-    return abs_path
-
-
-def atomic_write_json(path: str, payload: dict[str, Any]) -> str:
-    abs_path = os.path.abspath(path)
-    os.makedirs(os.path.dirname(abs_path) or ".", exist_ok=True)
-    tmp = f"{abs_path}.tmp-{os.getpid()}"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-    os.replace(tmp, abs_path)
+            raise ValueError(f"Refusing to write foundry output into protected directory '/{clean}/': {abs_path}")
     return abs_path
 
 
@@ -133,7 +121,7 @@ def _parse_shape_assignments(items: Sequence[str]) -> dict[str, float]:
 
 def run_blender_joint_regression(args: argparse.Namespace) -> dict[str, Any]:
     if bpy is None:
-        raise RuntimeError("joint_regressor.py requires Blender 5.3 bpy runtime")
+        raise RuntimeError("joint_regressor requires Blender 5.3+ bpy runtime")
 
     protected = tuple(DEFAULT_PROTECTED_SEGMENTS) + tuple(args.protect_dir)
     out_blend = guard_output_path(args.out_blend, protected_segments=protected)
@@ -168,7 +156,6 @@ def run_blender_joint_regression(args: argparse.Namespace) -> dict[str, Any]:
     finally:
         ev.to_mesh_clear()
 
-    # Discover anchor groups following `JNT_HEAD_<Bone>` / `JNT_TAIL_<Bone>` convention
     gnames = [g.name for g in body.vertex_groups]
     vg_verts: dict[str, list[int]] = {n: [] for n in gnames}
     for v in body.data.vertices:
@@ -201,7 +188,7 @@ def run_blender_joint_regression(args: argparse.Namespace) -> dict[str, Any]:
             bpy.ops.object.mode_set(mode="OBJECT")
 
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
-    report: dict[str, Any] = {
+    return {
         "ok": True,
         "pass": True,
         "in_blend": os.path.abspath(args.in_blend).replace("\\", "/"),
@@ -210,21 +197,16 @@ def run_blender_joint_regression(args: argparse.Namespace) -> dict[str, Any]:
         "regressed_bones": sorted(regressed.keys()),
         "regressed_count": len(regressed),
     }
-    if args.receipt:
-        receipt_path = guard_output_path(args.receipt, protected_segments=protected)
-        report["receipt_path"] = atomic_write_json(receipt_path, report).replace("\\", "/")
-    return report
 
 
 def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     if argv is None:
         argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
-    ap = argparse.ArgumentParser(description="Apply Shape Keys and recompute EditBone pivots in Blender 5.3.")
+    ap = argparse.ArgumentParser(description="Apply Shape Keys and recompute EditBone pivots in Blender 5.3+.")
     ap.add_argument("--in-blend", required=True)
     ap.add_argument("--out-blend", required=True)
     ap.add_argument("--shape", action="append", default=[], help="Shape key assignment KEY=FLOAT (repeatable)")
-    ap.add_argument("--protect-dir", action="append", default=[], help="Extra protected output path segments")
-    ap.add_argument("--receipt", default="", help="Optional atomic JSON receipt output path")
+    ap.add_argument("--protect-dir", action="append", default=[], help="Extra protected directory segment")
     return ap.parse_args(argv)
 
 

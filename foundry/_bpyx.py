@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Lightweight Blender 5.3 headless safety primitives for blender-cc0-foundry scripts.
+"""Lightweight Blender 5.3+ headless safety primitives for blender-cc0-foundry.
 
 Provides context guards that prevent silent Blender failures in background mode:
   - evaluable(objs): ensures hide_viewport meshes evaluate modifiers via depsgraph
@@ -37,16 +37,6 @@ def select_only(objs: Iterable[bpy.types.Object]) -> None:
     for o in items:
         o.select_set(True)
     bpy.context.view_layer.objects.active = items[0] if items else None
-
-
-def resolve_object(name: str, expected_type: str | None = None) -> bpy.types.Object:
-    """Look up a Blender object by exact name with explicit missing/type diagnostics."""
-    obj = bpy.data.objects.get(name)
-    if obj is None:
-        raise ValueError(f"object {name!r} not found in bpy.data.objects")
-    if expected_type is not None and obj.type != expected_type:
-        raise ValueError(f"object {name!r} must be {expected_type}, got {obj.type}")
-    return obj
 
 
 @contextlib.contextmanager

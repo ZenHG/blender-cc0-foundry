@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Headless Blender 5.3 Native 2D-Pattern Cloth Sewing Compiler (foundry/cloth_sewing_garment.py).
+"""Headless Blender 5.3+ Native 2D-Pattern Cloth Sewing Compiler (cloth_sewing_garment.py).
 
-Zero-AI, zero-paid-addon decoupled garment pipeline:
+Pure-CC0 decoupled garment stage (zero paid cloth suites, zero AI weights):
   1. Creates a clean collision mannequin (or loads an optional CC0 `--base-blend` mesh)
      seated at Z=0 facing -Y.
   2. Constructs flat/ruled uniform-quad 2D garment panels (`coat_skirt` with center-front
      slit, or `shoulder_cloak`) carrying distortion-free planar [0..1] UVs and loose
      side-seam sewing edges (zero faces bridging the legs).
   3. Runs Blender native `Cloth` modifier with `use_sewing_springs=True` and body
-     `Collision` (`>= 12 mm` outer margin) for `--sim-frames` frames.
+     `Collision` (>= 12 mm outer margin) for `--sim-frames` frames.
   4. Evaluates & freezes the draped mesh, strips loose sewing edges, welds only closed
      side seams (preserving the physical front slit), adds optional `Solidify`, paints
      clean `Skirt_F/B/L/R` or `Cloak_01..03` weights with strictly 0.0 leg-bone weights,
@@ -50,7 +50,7 @@ SUPPORTED_GARMENTS: tuple[str, ...] = ("coat_skirt", "shoulder_cloak")
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     if argv is None:
         argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-    ap = argparse.ArgumentParser(description="Blender 5.3 native 2D Cloth Sewing decoupled garment generator.")
+    ap = argparse.ArgumentParser(description="Blender 5.3+ native 2D Cloth Sewing decoupled garment generator.")
     ap.add_argument("--garment", choices=SUPPORTED_GARMENTS, default="coat_skirt")
     ap.add_argument("--base-blend", default="", help="Optional CC0 base .blend providing collision body meshes")
     ap.add_argument("--out-dir", default="./out/sewing")
@@ -61,7 +61,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--weld-dist", type=float, default=0.012, help="Max side-seam weld distance in meters (default 0.012)")
     ap.add_argument("--solidify-mm", type=float, default=0.0, help="Optional Solidify thickness in mm (0 = single-shell quad)")
     ap.add_argument("--min-clearance-mm", type=float, default=4.0, help="Minimum allowed garment-to-body clearance (mm)")
-    ap.add_argument("--protect-dir", action="append", default=[], help="Extra protected output path segments")
+    ap.add_argument("--protect-dir", action="append", default=[], help="Extra protected directory segment")
     ap.add_argument("--save-blend", action="store_true", help="Save .blend with mannequin + frozen garment")
     ap.add_argument("--require-pass", action="store_true", help="Exit with code 3 when QA checks fail")
     return ap.parse_args(argv)
@@ -73,7 +73,7 @@ def guard_output_path(path: str, protected_segments: Sequence[str] = DEFAULT_PRO
     for seg in protected_segments:
         clean = seg.replace("\\", "/").lower().strip("/")
         if clean and f"/{clean}/" in norm:
-            raise ValueError(f"Refusing to write output into protected directory '/{clean}/': {abs_path}")
+            raise ValueError(f"Refusing to write sewing output into protected directory '/{clean}/': {abs_path}")
     return abs_path
 
 
@@ -114,7 +114,7 @@ def _set_attr_safe(obj: Any, attr: str, value: Any, trace: dict[str, Any]) -> No
 def compute_coat_skirt_chain_weights(x: float, y: float, z: float, z_bot: float, z_top: float) -> dict[str, float]:
     """Assign normalized Pelvis + Skirt_F/B/L/R weights with strictly ZERO leg bones.
 
-    Standard Blender convention: +Z up, -Y forward, +X character-left.
+    Blender convention: +Z up, -Y forward, +X character-left.
     """
     span = max(1e-6, z_top - z_bot)
     t_up = max(0.0, min(1.0, (z - z_bot) / span))
@@ -329,6 +329,7 @@ def build_coat_skirt_pattern(scene: Any) -> tuple[Any, list[tuple[int, int]], tu
     scene.collection.objects.link(obj)
     vg_pin = obj.vertex_groups.new(name="Pin_Waist")
     vg_pin.add(pin_indices, 1.0, "REPLACE")
+
     return obj, seam_pairs, (z_bot, z_top)
 
 
@@ -370,6 +371,7 @@ def build_shoulder_cloak_pattern(scene: Any) -> tuple[Any, list[tuple[int, int]]
     scene.collection.objects.link(obj)
     vg_pin = obj.vertex_groups.new(name="Pin_Waist")
     vg_pin.add(pin_indices, 1.0, "REPLACE")
+
     return obj, [], (z_bot, z_top)
 
 
@@ -487,7 +489,7 @@ def freeze_and_clean_garment(
                 vg_cache[bname] = vg
             vg.add([v.index], weight, "REPLACE")
 
-    # Assign neutral-gray tint-ready material (saturation = 0.0 <= 0.25)
+    # Neutral-gray tint-ready material (saturation = 0.0 <= 0.25)
     mat = bpy.data.materials.new("Mat_Cloak")
     mat.use_backface_culling = False
     bsdf = mat.node_tree.nodes.get("Principled BSDF") if mat.node_tree else None
@@ -572,7 +574,7 @@ def audit_sewn_garment(garment_obj: Any, body_objs: Sequence[Any]) -> dict[str, 
 
 def main() -> None:
     if bpy is None:
-        raise RuntimeError("Blender bpy module unavailable; invoke inside Blender 5.3 headless")
+        raise RuntimeError("Blender bpy module unavailable; invoke inside Blender 5.3+ headless")
 
     t0 = time.time()
     args = parse_args()

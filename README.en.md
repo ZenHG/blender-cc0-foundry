@@ -52,8 +52,11 @@ blender-cc0-foundry/
 │   └── matforge-trimsheet-bridge.md # Material Maker headless Trim Sheet export bridge
 ├── tests/                           # Pure-Python unit tests & fixtures
 ├── .github/workflows/ci.yml         # GitHub Actions CI (gates, hygiene & unit tests)
+├── .githooks/pre-commit             # Local pre-commit gate (enable with npm run hooks)
+├── .gitattributes                   # Enforce LF for verbatim license text
 ├── LICENSE                          # Root MIT text (GitHub-recognized)
 ├── LICENSING.md                     # Three-track isolation & redistribution boundaries
+├── SECURITY.md                      # Security policy & vulnerability reporting
 ├── README.md                        # 简体中文
 ├── README.en.md                     # English
 └── package.json
@@ -65,7 +68,8 @@ blender-cc0-foundry/
 # 1. Install zero-bpy JS dependencies
 npm install
 
-# 2. Zero-Blender checks: open-source hygiene, Skill/API guard & unit tests
+# 2. Zero-Blender checks: hygiene, Skill/API guard & unit tests (optional local pre-commit)
+npm run hooks
 npm run hygiene
 npm run skill:guard
 python -m unittest discover -s tests -v

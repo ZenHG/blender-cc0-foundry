@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: MIT
 // Open-source hygiene gate (Node 22+ stdlib only). Usage: npm run hygiene
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 process.chdir(root);
-const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" }).split("\0").filter(Boolean);
+const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" }).split("\0").filter(Boolean);
 const errors = [];
 
 // Single root MIT license; GPL-3.0 verbatim text isolated under foundry/
@@ -14,13 +15,15 @@ const rootLicenses = files.filter((f) => /^LICENSE(\.|$)/i.test(f) && !f.include
 if (rootLicenses.length !== 1 || rootLicenses[0] !== "LICENSE") {
   errors.push(`root license: expected exactly "LICENSE", found ${rootLicenses.join(", ") || "none"}`);
 }
-if (existsSync("LICENSE") && !/MIT License/.test(readFileSync("LICENSE", "utf8"))) {
-  errors.push("LICENSE: missing verbatim MIT text");
+const sha256 = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
+if (existsSync("LICENSE") && sha256("LICENSE") !== "d78bcde113a4d7609babc77f71d23b45dcfa6cc66c05a99a15a34ab42b7cd1f1") {
+  errors.push("LICENSE: not verbatim MIT text");
 }
 const gpl = "foundry/LICENSE-GPL-3.0";
-if (!existsSync(gpl) || !/GNU GENERAL PUBLIC LICENSE[\s\S]*Version 3, 29 June 2007/.test(readFileSync(gpl, "utf8"))) {
-  errors.push(`${gpl}: missing verbatim GNU GPL-3.0 text`);
+if (!existsSync(gpl) || sha256(gpl) !== "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986") {
+  errors.push(`${gpl}: not verbatim GNU GPL-3.0 text (gnu.org sha256)`);
 }
+if (!files.includes("SECURITY.md")) errors.push("SECURITY.md: missing");
 
 // Bilingual README contract
 for (const readme of ["README.md", "README.en.md"]) {

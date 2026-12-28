@@ -11,7 +11,8 @@
     "hygiene": "node gates/hygiene.mjs",
     "skill:guard": "node gates/skill_guard.mjs",
     "stepped": "node gates/enforce_stepped_gltf.mjs",
-    "stepped:help": "node gates/enforce_stepped_gltf.mjs --help"
+    "stepped:help": "node gates/enforce_stepped_gltf.mjs --help",
+    "hooks": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.1.0",

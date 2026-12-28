@@ -52,8 +52,11 @@ blender-cc0-foundry/
 │   └── matforge-trimsheet-bridge.md # Material Maker 无头 Trim Sheet 导出桥接
 ├── tests/                           # 纯 Python 单测与夹具
 ├── .github/workflows/ci.yml         # GitHub Actions CI（门禁、卫生与单测）
+├── .githooks/pre-commit             # 本地提交前门禁（npm run hooks 启用）
+├── .gitattributes                   # 统一 LF，保证逐字许可文本一致
 ├── LICENSE                          # 根目录 MIT 全文（GitHub 识别为主许可）
 ├── LICENSING.md                     # 三轨隔离与再分发边界
+├── SECURITY.md                      # 安全策略与漏洞报告
 ├── README.md                        # 简体中文
 ├── README.en.md                     # English
 └── package.json
@@ -67,7 +70,8 @@ blender-cc0-foundry/
 # 1. 安装零 bpy JS 依赖
 npm install
 
-# 2. 零 Blender 门禁：开源卫生、Skill/API 守卫与单测
+# 2. 零 Blender 门禁：开源卫生、Skill/API 守卫与单测（可选启用本地 pre-commit）
+npm run hooks
 npm run hygiene
 npm run skill:guard
 python -m unittest discover -s tests -v

@@ -31,7 +31,8 @@ blender-cc0-foundry/
 │   ├── midpoly_trimsheet_prop.py    # Mid-Poly + WeightedNormal + 1K 4-band Trim Sheet
 │   ├── cloth_sewing_garment.py      # Native 2D Pattern Cloth Sewing (zero leg-bone weights)
 │   ├── joint_regressor.py           # Shape-Key V(beta) -> EditBone pivot J(beta) regressor
-│   └── audit_gltf_rig.py            # Strict 1.65x stretch, cloth-leg-zero & node-only auditor
+│   ├── audit_gltf_rig.py            # Strict 1.65x stretch, cloth-leg-zero & node-only auditor
+│   └── LICENSE-GPL-3.0              # Verbatim GNU GPL-3.0-only text for foundry/
 ├── gates/                           # [MIT] Zero-bpy CLI gates & validators
 │   ├── glb_probe.py                 # Binary watertight, MikkTSpace w=-1, ORM & optional rig check
 │   ├── enforce_stepped_gltf.mjs     # 12 fps STEP animation resampler (@gltf-transform)
@@ -46,7 +47,6 @@ blender-cc0-foundry/
 ├── .github/workflows/ci.yml         # GitHub Actions CI (zero-bpy gates & unit tests)
 ├── LICENSE.md                       # Root MIT text (GitHub-recognized)
 ├── LICENSE-MIT                      # MIT text for gates/skills/recipes/tests
-├── LICENSE-GPL-3.0                  # Verbatim GNU GPL-3.0-only text for foundry/
 ├── LICENSING.md
 └── package.json
 ```

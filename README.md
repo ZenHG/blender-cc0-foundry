@@ -8,7 +8,7 @@
 
 跨引擎复用的 **Blender 5.3+ 上游建模编译器**、**零 `bpy` 的 glTF 2.0 / MikkTSpace / CC0 许可门禁**，以及可安装的 **Agent Skill**（`skills/blender-upstream-foundry`），面向 Three.js、Godot、Unity、Unreal 与纯 `CC0-1.0` 基础网格库。
 
-> **状态**：`v0.1.1` 已发布；Blender 5.3.1 真机闭环与 GitHub Actions CI 全绿。
+> **状态**：`v0.1.2` 已发布；Blender 5.3.1 真机闭环与 GitHub Actions CI 全绿。
 
 ## 为什么做这个
 
@@ -54,12 +54,14 @@ blender-cc0-foundry/
 ├── .github/workflows/ci.yml         # GitHub Actions CI（门禁、卫生与单测）
 ├── .githooks/pre-commit             # 本地提交前门禁（npm run hooks 启用）
 ├── .gitattributes                   # 统一 LF，保证逐字许可文本一致
+├── .gitignore                       # 本地私有目录与产物忽略规则
 ├── LICENSE                          # 根目录 MIT 全文（GitHub 识别为主许可）
 ├── LICENSING.md                     # 三轨隔离与再分发边界
 ├── SECURITY.md                      # 安全策略与漏洞报告
 ├── README.md                        # 简体中文
 ├── README.en.md                     # English
-└── package.json
+├── package.json
+└── package-lock.json
 ```
 
 ## 快速开始

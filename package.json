@@ -1,6 +1,6 @@
 {
   "name": "blender-cc0-foundry",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Engine-agnostic Blender 5.3+ CC0 upstream modeling compilers, zero-bpy glTF/MikkTSpace/CC0 gates, and reusable Agent Skill.",
   "private": true,
   "type": "module",
@@ -19,5 +19,5 @@
     "@gltf-transform/extensions": "^4.1.0",
     "meshoptimizer": "^0.22.0"
   },
-  "license": "SEE LICENSE IN LICENSING.md"
+  "license": "MIT"
 }

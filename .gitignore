@@ -22,6 +22,7 @@ standalone.pid
 # Private AI client state & local deny list
 .workbuddy/
 .workbuddy-ai/
+.shots/
 .hygiene-deny.local
 
 # OS metadata

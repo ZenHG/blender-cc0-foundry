@@ -45,17 +45,14 @@ for (const readme of ["README.md", "README.en.md"]) {
 
 // Forbidden artifacts + SPDX headers by license track
 const forbiddenPath = [
-  /(^|\/)(\.workbuddy|\.workbuddy-ai|\.shots|\.env|\.hygiene-deny\.local|node_modules|dist|out|raw|__pycache__)(\/|$)/i,
-  /(^|\/)(MEMORY|密钥记录)(\.|$)/,
-  /\.log$/i,
-  /\.local\.md$/i,
-  /\.pyc$/i,
+  /(^|\/)(\.workbuddy|\.workbuddy-ai|\.shots|\.hygiene-deny\.local|node_modules|dist|out|raw|__pycache__)(\/|$)/i,
+  /(^|\/)\.env(\.|$)/i,
+  /(^|\/)(MEMORY|密钥记录|byok\.json)(\.|$)/,
+  /\.(log|local\.md|pyc|key|pem|pid|zip|exe|dll|wasm|safetensors|7z|tar|gz)$/i,
 ];
 for (const f of files) {
   if (forbiddenPath.some((re) => re.test(f))) errors.push(`${f}: local/private artifact must not be tracked`);
-  const expected = f.startsWith("foundry/") && f.endsWith(".py")
-    ? "GPL-3.0-only"
-    : (/^(gates|tests)\//.test(f) && /\.(py|mjs)$/.test(f) ? "MIT" : null);
+  const expected = !/\.(py|mjs)$/.test(f) ? null : (f.startsWith("foundry/") ? "GPL-3.0-only" : "MIT");
   if (!expected) continue;
   const head = readFileSync(f, "utf8").split(/\r?\n/).slice(0, 5).join("\n");
   if (!head.includes(`SPDX-License-Identifier: ${expected}`)) {
@@ -66,19 +63,23 @@ for (const f of files) {
 // Leak patterns over tracked text files (skip this gate's own regex literals)
 const rules = [
   { name: "personal email", re: /[A-Za-z0-9._%+-]+@(?:gmail|qq|163|126|outlook|hotmail|icloud|yahoo)\.[A-Za-z.]+/i },
-  { name: "local machine path", re: /[A-Za-z]:\\Users\\[A-Za-z0-9._-]+|\/Users\/[A-Za-z0-9._-]+\/|\/home\/[A-Za-z0-9._-]+\// },
+  { name: "local machine path", re: /[A-Za-z]:\\(?:Users\\[A-Za-z0-9._-]+|[A-Za-z0-9._-]+\\)|\/Users\/[A-Za-z0-9._-]+\/|\/home\/[A-Za-z0-9._-]+\// },
   { name: "GitHub token", re: /gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}/ },
   { name: "private key", re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
 ];
 const localDeny = existsSync(".hygiene-deny.local")
   ? readFileSync(".hygiene-deny.local", "utf8").split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith("#"))
   : [];
-const isText = (f) => !/\.(png|jpe?g|webp|gif|ico|woff2?|blend|glb|bin|opus)$/i.test(f);
+const isText = (f) => !/\.(png|jpe?g|webp|gif|ico|woff2?|ttf|otf|blend|glb|bin|opus|zip|exe|dll|wasm|safetensors|7z|tar|gz|pdf)$/i.test(f);
+const pathLiteralExempt = new Set(["gates/hygiene.mjs", "gates/skill_guard.mjs", "tests/test_cc0_foundry.py"]);
 for (const f of files.filter(isText)) {
   if (f === "gates/hygiene.mjs") continue;
   readFileSync(f, "utf8").split(/\r?\n/).forEach((line, i) => {
     const at = `${f}:${i + 1}`;
-    for (const r of rules) if (r.re.test(line)) errors.push(`${at}: ${r.name}`);
+    for (const r of rules) {
+      if (r.name === "local machine path" && pathLiteralExempt.has(f)) continue;
+      if (r.re.test(line)) errors.push(`${at}: ${r.name}`);
+    }
     for (const term of localDeny) {
       if (line.toLowerCase().includes(term.toLowerCase())) errors.push(`${at}: private identifier (${term[0]}***)`);
     }
@@ -87,7 +88,7 @@ for (const f of files.filter(isText)) {
 
 // .gitignore coverage & noreply commit authors
 const ignore = readFileSync(".gitignore", "utf8");
-for (const need of [".workbuddy/", ".workbuddy-ai/", ".hygiene-deny.local", "out/", "node_modules/", "__pycache__/"]) {
+for (const need of [".workbuddy/", ".workbuddy-ai/", ".shots/", ".hygiene-deny.local", ".env.*", "byok.json", "*.key", "*.pem", "standalone.pid", "out/", "raw/", "dist/", "node_modules/", "__pycache__/"]) {
   if (!ignore.includes(need)) errors.push(`.gitignore: missing "${need}"`);
 }
 const authors = execFileSync("git", ["log", "--all", "--format=%ae%n%ce"], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean);

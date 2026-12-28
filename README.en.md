@@ -8,7 +8,7 @@
 
 Engine-agnostic **Blender 5.3+ upstream modeling compilers**, **zero-`bpy` glTF 2.0 / MikkTSpace / CC0 license gates**, and a reusable **Agent Skill** (`skills/blender-upstream-foundry`) designed for cross-project reuse (Three.js, Godot, Unity, Unreal) and pure-`CC0-1.0` base-mesh libraries.
 
-> **Status**: `v0.1.1` released; Blender 5.3.1 headless end-to-end checks and GitHub Actions CI are green.
+> **Status**: `v0.1.2` released; Blender 5.3.1 headless end-to-end checks and GitHub Actions CI are green.
 
 ## Why This Exists
 
@@ -21,7 +21,7 @@ Most public Blender AI/skill packs fall into one of two failure modes:
 
 | Directory | License | Runtime | Role |
 | :--- | :--- | :--- | :--- |
-| `foundry/` | **GPL-3.0-only** (`import bpy`; verbatim text in `foundry/LICENSE-GPL-3.0`) | Blender 5.3 headless | OpenVDB SDF blockouts, Mid-Poly + `WeightedNormal` + 1K Trim Sheet, native 2D Pattern Cloth Sewing, Shape-Key Joint Regressor, and rigged/node-only GLB deformation auditor |
+| `foundry/` | **GPL-3.0-only** (`import bpy`; verbatim text in `foundry/LICENSE-GPL-3.0`) | Blender 5.3 headless | OpenVDB SDF blockouts, Mid-Poly + `WeightedNormal` + 1K 4-band Trim Sheet, native 2D Pattern Cloth Sewing, Shape-Key Joint Regressor, and rigged/node-only GLB deformation auditor |
 | `gates/` | **MIT** (zero `bpy`) | Python (`numpy`/`scipy`) / Node 22+ | Binary glTF watertight & MikkTSpace `TANGENT.w = -1` probe, 12 fps `STEP` animation post-processor, Track-1 `CC0-1.0` SHA-256 manifest gate, skill/API and open-source hygiene checkers |
 | `skills/` & `recipes/` | **MIT** (Markdown only) | Coding agents | Reusable `blender-upstream-foundry` Agent Skill (`SKILL.md <= 120L` + 4 deep references) and decoupled bridge recipes for upstream prebuilt tools (`linger-skydive`, `DeskDive`, `matforge-mcp`) |
 
@@ -54,12 +54,14 @@ blender-cc0-foundry/
 ├── .github/workflows/ci.yml         # GitHub Actions CI (gates, hygiene & unit tests)
 ├── .githooks/pre-commit             # Local pre-commit gate (enable with npm run hooks)
 ├── .gitattributes                   # Enforce LF for verbatim license text
+├── .gitignore                       # Ignore local private state & build outputs
 ├── LICENSE                          # Root MIT text (GitHub-recognized)
 ├── LICENSING.md                     # Three-track isolation & redistribution boundaries
 ├── SECURITY.md                      # Security policy & vulnerability reporting
 ├── README.md                        # 简体中文
 ├── README.en.md                     # English
-└── package.json
+├── package.json
+└── package-lock.json
 ```
 
 ## Quickstart (Local Prerequisites: Node >= 22, Python 3.10+ with `numpy`/`scipy`, Blender 5.3+)

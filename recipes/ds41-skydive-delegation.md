@@ -38,4 +38,4 @@ Write-Host "Verified OK: $actual" -ForegroundColor Green
 
 1. Keep `guide`/`Tutor` read-only mode as default; require explicit VM isolation (`App Sandbox`) or `blocked_apps`/`blocked_regions` before enabling write actions.
 2. Never use GUI agents to model, sculpt, or paint skin weights inside Blender viewports.
-3. Pass every exported asset through `gates/glb_probe.py --pbr --require-pass` and `foundry/audit_gltf_rig.py --require-pass` before accepting.
+3. Pass every exported asset through `gates/glb_probe.py <asset.glb> --pbr --require-pass` and `foundry/audit_gltf_rig.py <asset.glb> --require-pass` before accepting.

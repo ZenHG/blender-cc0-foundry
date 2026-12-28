@@ -19,15 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-## License Scope Map
-
-This repository is dual-licensed by path:
-
-- **MIT** (`LICENSE-MIT`, text above): `gates/**`, `skills/**`, `recipes/**`, `tests/**`, `README.md`, `LICENSING.md`, and CI configuration.
-- **GNU GPL-3.0-only** (`LICENSE-GPL-3.0`): `foundry/**` (scripts importing Blender's `bpy` API).
-- **CC0-1.0**: generated asset outputs (`.blend`, `.glb`, textures) produced by `foundry/**`.
-
-See `LICENSING.md` for the full three-track isolation table and redistribution boundaries.

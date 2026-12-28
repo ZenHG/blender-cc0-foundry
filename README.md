@@ -44,7 +44,7 @@ blender-cc0-foundry/
 │   └── matforge-trimsheet-bridge.md # Material Maker headless Trim Sheet export bridge
 ├── tests/                           # Pure-Python unit tests & fixtures
 ├── .github/workflows/ci.yml         # GitHub Actions CI (zero-bpy gates & unit tests)
-├── LICENSE.md                       # MIT text + path-based license scope map
+├── LICENSE.md                       # Root MIT text (GitHub-recognized)
 ├── LICENSE-MIT                      # MIT text for gates/skills/recipes/tests
 ├── LICENSE-GPL-3.0                  # Verbatim GNU GPL-3.0-only text for foundry/
 ├── LICENSING.md
